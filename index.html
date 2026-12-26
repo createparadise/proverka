@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Что у Вас открывается</title>
+<style>
+:root{--fon:#f6f3ec;--ink:#1d2420;--tih:#5d675f;--lin:#d9d3c4;--ok:#17633f;--net:#a5331f;--pole:#fffdf8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fon);color:var(--ink);font:17px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;-webkit-text-size-adjust:100%}
+main{max-width:560px;margin:0 auto;padding:36px 20px 56px}
+h1{font:600 32px/1.12 Georgia,"Times New Roman",serif;margin:0 0 12px;letter-spacing:-.01em}
+p{margin:0 0 20px;color:var(--tih)}
+ul{list-style:none;margin:0 0 24px;padding:0;border-top:1px solid var(--lin)}
+li{display:flex;justify-content:space-between;gap:16px;padding:11px 2px;border-bottom:1px solid var(--lin)}
+li b{font-weight:500}
+li span{color:var(--tih);white-space:nowrap;font-variant-numeric:tabular-nums}
+li.ok span{color:var(--ok);font-weight:600}
+li.net span{color:var(--net);font-weight:600}
+button{font:600 18px/1 inherit;font-family:inherit;width:100%;min-height:56px;border:0;border-radius:14px;background:var(--ink);color:#fff;cursor:pointer}
+button[disabled]{background:#6d766f;cursor:default}
+button:focus-visible{outline:3px solid #c08a2c;outline-offset:3px}
+textarea{width:100%;height:150px;margin-top:16px;border:1px solid var(--lin);border-radius:12px;background:var(--pole);color:var(--ink);font:14px/1.45 ui-monospace,Menlo,Consolas,monospace;padding:12px}
+</style>
+</head>
+<body>
+<main>
+<h1>Что у Вас открывается</h1>
+<p>Выключите VPN и подождите около 20 секунд. Страница сама загрузит по одному файлу с разных сайтов. О Вас она ничего не записывает.</p>
+<ul id="s"></ul>
+<button id="k" disabled>Проверяю…</button>
+<p id="t" style="margin-top:14px" role="status"></p>
+</main>
+<script>
+// [название, адрес, можно ли прочитать файл целиком]
+var S=[
+['Яндекс','https://yastatic.net/jquery/3.3.1/jquery.js',1],
+['Наш сайт','https://createparadise.now/images/about-maxim-luxury-1086.webp',1],
+['Наш запасной адрес','https://createparadise-main.netlify.app/images/about-maxim-luxury-1086.webp',1],
+['GitHub','https://createparadise.github.io/studio/index.html',1],
+['Cloudflare','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',1],
+['jsDelivr','https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',1],
+['Vercel','https://react.dev/fonts/Source-Code-Pro-Regular.woff2',1],
+['Google','https://ajax.googleapis.com/ajax/libs/threejs/r84/three.min.js',1],
+['Microsoft','https://ajax.aspnetcdn.com/ajax/jQuery/jquery-3.6.0.js',1],
+['Fastly','https://code.jquery.com/jquery-3.7.1.js',1],
+['Amazon','https://js.stripe.com/v3/',1],
+['WordPress','https://s.w.org/wp-includes/js/jquery/jquery.min.js',1],
+['Tilda','https://static.tildacdn.com/js/jquery-1.10.2.min.js',1],
+['Spaceship','https://server55.shared.spaceship.host/',0],
+['Lava','https://app.lava.top/',0],
+['Gumroad','https://createparadise.gumroad.com/l/10minbody',0],
+['Telegram','https://t.me/maxim_lagoshin',0],
+['WhatsApp','https://wa.me/',0],
+['MAX','https://max.ru/',0],
+['SimpleX','https://simplex.chat/',0],
+['Signal','https://signal.me/',0],
+['YouTube','https://www.youtube.com/favicon.ico',0]
+];
+var ul=document.getElementById('s'),k=document.getElementById('k'),t=document.getElementById('t'),R=[],PRED=12000;
+S.forEach(function(x,i){var li=document.createElement('li');li.innerHTML='<b></b><span>жду</span>';li.firstChild.textContent=x[0];ul.appendChild(li);R[i]=null});
+function pok(i,ok,txt){var li=ul.children[i];li.className=ok?'ok':'net';li.lastChild.textContent=(ok?'✓ ':'✗ ')+txt;R[i]=S[i][0]+' '+(ok?'✓ ':'✗ ')+txt}
+function sek(a){return ((performance.now()-a)/1000).toFixed(1).replace('.',',')+' с'}
+function odin(i){
+  var x=S[i],a=performance.now(),n=0,c=window.AbortController?new AbortController():null,vse=0;
+  ul.children[i].lastChild.textContent='гружу…';
+  return new Promise(function(gotovo){
+    function konec(ok,txt){if(vse)return;vse=1;clearTimeout(tm);pok(i,ok,txt);gotovo()}
+    var tm=setTimeout(function(){konec(false,n?'встал на '+Math.round(n/1024)+' КБ':'не отвечает');if(c)try{c.abort()}catch(e){}},PRED);
+    fetch(x[1]+(x[1].indexOf('?')<0?'?':'&')+'v='+Date.now(),{mode:x[2]?'cors':'no-cors',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:c?c.signal:undefined}).then(function(r){
+      if(!x[2])return konec(true,sek(a));
+      if(!r.body||!r.body.getReader)return r.arrayBuffer().then(function(b){konec(b.byteLength>50000,Math.round(b.byteLength/1024)+' КБ, '+sek(a))});
+      var rd=r.body.getReader();
+      return (function dal(){return rd.read().then(function(p){if(p.done)return konec(n>50000,Math.round(n/1024)+' КБ, '+sek(a));n+=p.value.length;return dal()})})();
+    }).catch(function(){konec(false,(n?'оборвался на '+Math.round(n/1024)+' КБ':'не открылся')+', '+sek(a))});
+  });
+}
+var och=S.map(function(_,i){return i});
+function potok(){if(!och.length)return Promise.resolve();return odin(och.shift()).then(potok)}
+Promise.all([potok(),potok(),potok(),potok(),potok(),potok()]).then(function(){
+  var txt='Проверка '+new Date().toLocaleString('ru-RU')+'\n'+R.join('\n');
+  k.disabled=false;k.textContent='Скопировать результат';t.textContent='Готово. Нажмите кнопку и вставьте текст в нашу переписку.';
+  window.__itog=txt;
+  k.onclick=function(){
+    function ruk(){var a=document.querySelector('textarea')||document.createElement('textarea');a.value=txt;a.setAttribute('aria-label','Результат');t.after(a);a.focus();a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){};skazhi(ok)}
+    function skazhi(ok){k.textContent=ok?'Скопировано ✓':'Скопируйте текст ниже';t.textContent=ok?'Теперь вставьте это в нашу переписку. Спасибо!':'Выделите текст ниже и пришлите нам.'}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){skazhi(true)},ruk);else ruk();
+  };
+});
+</script>
+</body>
+</html>
