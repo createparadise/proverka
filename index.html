@@ -45,7 +45,11 @@ var S=[
 ['Google','https://ajax.googleapis.com/ajax/libs/threejs/r84/three.min.js',1],
 ['Microsoft','https://ajax.aspnetcdn.com/ajax/jQuery/jquery-3.6.0.js',1],
 ['Fastly','https://code.jquery.com/jquery-3.7.1.js',1],
-['Amazon','https://js.stripe.com/v3/',1],
+['Stripe','https://js.stripe.com/v3/',1],
+['Cloudflare 2','https://img.daisyui.com/images/emoji/yawning-face@80.webp',1],
+['Cloudflare Pages','https://hello-world.pages.dev/',0],
+['Google Firebase','https://fir-ui-demo-84a6c.web.app/',0],
+['Vercel 2','https://excalidraw.vercel.app/',0],
 ['WordPress','https://s.w.org/wp-includes/js/jquery/jquery.min.js',1],
 ['Tilda','https://static.tildacdn.com/js/jquery-1.10.2.min.js',1],
 ['Spaceship','https://server55.shared.spaceship.host/',0],
@@ -84,7 +88,7 @@ Promise.all([potok(),potok(),potok(),potok(),potok(),potok()]).then(function(){
   window.__itog=txt;
   k.onclick=function(){
     function ruk(){var a=document.querySelector('textarea')||document.createElement('textarea');a.value=txt;a.setAttribute('aria-label','Результат');t.after(a);a.focus();a.select();var ok=false;try{ok=document.execCommand('copy')}catch(e){};skazhi(ok)}
-    function skazhi(ok){k.textContent=ok?'Скопировано ✓':'Скопируйте текст ниже';t.textContent=ok?'Теперь вставьте это в нашу переписку. Спасибо!':'Выделите текст ниже и пришлите нам.'}
+    function skazhi(ok){k.textContent=ok?'Скопировано':'Скопируйте текст ниже';t.textContent=ok?'Теперь вставьте это в нашу переписку. Спасибо!':'Выделите текст ниже и пришлите нам.'}
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){skazhi(true)},ruk);else ruk();
   };
 });
